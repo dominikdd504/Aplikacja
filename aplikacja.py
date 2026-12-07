@@ -1,5 +1,3 @@
-
-
 import streamlit as st
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
@@ -15,10 +13,10 @@ st.sidebar.header("Ustawienia Mikołaja")
 # 1. Wybór koloru skóry
 skin_color = st.sidebar.color_picker("Wybierz kolor skóry Mikołaja", "#ffcdb2")
 
-# 2. Wybór koloru ubioru
-suit_color = st.sidebar.color_picker("Wybierz kolor ubioru Mikołaja", "#d62828")
+# 2. Wybór koloru stroju
+suit_color = st.sidebar.color_picker("Wybierz kolor stroju Mikołaja", "#d62828")
 
-# Wyznaczenie ciemniejszego odcienia do cieniowania i krawędzi ubrań
+# Automatyczne generowanie ciemniejszego odcienia do konturów i cieniowania ubrań
 def get_darker_color(hex_color, factor=0.7):
     hex_color = hex_color.lstrip('#')
     rgb = tuple(int(hex_color[i:i+2], 16) for i in (0, 2, 4))
@@ -30,13 +28,19 @@ suit_dark_color = get_darker_color(suit_color, 0.7)
 # 3. Wybór liczby prezentów
 num_gifts = st.sidebar.slider("Liczba prezentów w worku", min_value=0, max_value=5, value=2)
 
+# 4. Wybór ilości płatków śniegu
+snow_count = st.sidebar.slider("Liczba płatków śniegu", min_value=0, max_value=300, value=85)
+
+# 5. Wybór koloru tła
+sky_color = st.sidebar.color_picker("Wybierz kolor tła (nieba)", "#1a2a4a")
+
 # --- GENEROWANIE WYKRESU ---
 fig, ax = plt.subplots(figsize=(7.5, 9.5))
 ax.set_xlim(-6.8, 6.2)
 ax.set_ylim(-8.5, 7.0)
 ax.set_aspect('equal')
 ax.axis('off')
-fig.patch.set_facecolor('#1a2a4a')
+fig.patch.set_facecolor(sky_color)
 
 # --- 1. WOREK Z PREZENTAMI ---
 sack = patches.Ellipse((-3.8, -2.0), width=4.2, height=5.2, angle=12, facecolor='#8d5b4c', edgecolor='#5c3a2e', linewidth=2, zorder=2)
@@ -146,10 +150,11 @@ ax.add_patch(hat_trim)
 ax.add_patch(pompon)
 
 # --- 6. ŚNIEG W TLE ---
-np.random.seed(42)
-snow_x = np.random.uniform(-6.8, 6.2, 85)
-snow_y = np.random.uniform(-8.5, 7.0, 85)
-ax.scatter(snow_x, snow_y, color='white', s=np.random.uniform(10, 50, 85), alpha=0.6, zorder=0)
+if snow_count > 0:
+    np.random.seed(42)
+    snow_x = np.random.uniform(-6.8, 6.2, snow_count)
+    snow_y = np.random.uniform(-8.5, 7.0, snow_count)
+    ax.scatter(snow_x, snow_y, color='white', s=np.random.uniform(10, 50, snow_count), alpha=0.6, zorder=0)
 
 plt.title("Wesołych Świąt!", color='white', fontsize=18, fontweight='bold', pad=10)
 plt.tight_layout()
